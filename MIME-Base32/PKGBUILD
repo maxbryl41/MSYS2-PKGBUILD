@@ -1,0 +1,30 @@
+# Stolen from: https://github.com/msys2/MSYS2-packages/blob/master/perl-Test-Needs/PKGBUILD
+# Maintainer: Peter Budai <peterbudai@hotmail.com>
+
+_realname=MIME-Base32
+pkgname=perl-${_realname}
+pkgver=1.303
+pkgrel=1
+pkgdesc="Perl implementation of HOTP / TOTP algorithms"
+arch=('any')
+url="https://metacpan.org/release/MIME-Base32"
+groups=('perl-modules')
+depends=('perl' 'perl-Digest-HMAC')
+license=('PerlArtistic')
+source=("https://cpan.metacpan.org/authors/id/R/RE/REHSACK/${_realname}-${pkgver}.tar.gz")
+sha256sums=('ab21fa99130e33a0aff6cdb596f647e5e565d207d634ba2ef06bdbef50424e99')
+
+prepare() {
+  cd "${srcdir}/${_realname}-${pkgver}"
+}
+
+build() {
+  cd "${srcdir}/${_realname}-${pkgver}"
+  PERL_MM_USE_DEFAULT=1 perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+package() {
+  cd "${srcdir}/${_realname}-${pkgver}"
+  make install DESTDIR="${pkgdir}"
+}
