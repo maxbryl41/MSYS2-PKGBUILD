@@ -1,0 +1,44 @@
+# Copypasted from...
+# https://github.com/msys2/MINGW-packages/blob/master/mingw-w64-hugo/PKGBUILD
+
+# Contributor: @ifurther <55025025+ifurther@users.noreply.github.com>
+
+_realname=passphrase2pgp
+pkgbase=mingw-w64-${_realname}
+pkgname=("${MINGW_PACKAGE_PREFIX}-${_realname}")
+pkgver=1.3.0
+pkgrel=1
+pkgdesc='Generate a PGP key from a passphrase. (mingw-w64)'
+arch=('any')
+mingw_arch=('mingw64' 'ucrt64' 'clang64' 'clangarm64')
+url='https://github.com/skeeto/passphrase2pgp'
+msys2_repository_url='https://github.com/skeeto/passphrase2pgp'
+msys2_references=(
+  'aur: passphrase2pgp'
+)
+license=('spdx:Apache-2.0')
+depends=("${MINGW_PACKAGE_PREFIX}-cc-libs")
+makedepends=("${MINGW_PACKAGE_PREFIX}-go" "${MINGW_PACKAGE_PREFIX}-cc")
+options=('!strip' '!lto')
+source=("https://github.com/skeeto/passphrase2pgp/archive/v${pkgver}/${_realname}-${pkgver}.tar.gz")
+sha256sums=('92525ba6833001bc9bc5799fd034ee18f77ca0bd1e32ee6e1125c57c3178a5fd')
+
+build() {
+    cd "${_realname}-${pkgver}"
+    export GOOS=windows
+    export GOROOT=${MINGW_PREFIX}/lib/go
+    export CGO_CPPFLAGS="${CPPFLAGS}"
+    export CGO_CFLAGS="${CFLAGS}"
+    export CGO_CXXFLAGS="${CXXFLAGS}"
+    export CGO_LDFLAGS="${LDFLAGS}"
+    export GO_LDFLAGS="-s -w"
+    export GOFLAGS="-trimpath -mod=readonly -modcacherw -ldflags=-linkmode=external"
+
+    go build -tags extended
+}
+
+package() {
+    cd "${_realname}-${pkgver}"
+    install -Dm755 "passphrase2pgp.exe" "${pkgdir}${MINGW_PREFIX}/bin/passphrase2pgp.exe"
+    install -Dm644 "README.md" "${pkgdir}${MINGW_PREFIX}/share/doc/${_realname}/README.md"
+}
