@@ -1,0 +1,30 @@
+# Stolen from: https://github.com/msys2/MSYS2-packages/blob/master/perl-Test-Needs/PKGBUILD
+# Maintainer: Peter Budai <peterbudai@hotmail.com>
+
+_realname=Pass-OTP
+pkgname=perl-${_realname}
+pkgver=1.801
+pkgrel=1
+pkgdesc="Perl implementation of HOTP / TOTP algorithms"
+arch=('any')
+url="https://metacpan.org/release/Pass-OTP"
+groups=('perl-modules')
+depends=('perl' 'perl-Digest-HMAC' 'perl-MIME-Base32')
+license=('PerlArtistic')
+source=("https://cpan.metacpan.org/authors/id/J/JB/JBAIER/${_realname}-${pkgver}.tar.gz")
+sha256sums=('2f4b892917d55ccff32c7a9c8be7ecd6ab9efec2c0d164cfefa0e1e0b4830bba')
+
+prepare() {
+  cd "${srcdir}/${_realname}-${pkgver}"
+}
+
+build() {
+  cd "${srcdir}/${_realname}-${pkgver}"
+  PERL_MM_USE_DEFAULT=1 perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+package() {
+  cd "${srcdir}/${_realname}-${pkgver}"
+  make install DESTDIR="${pkgdir}"
+}
